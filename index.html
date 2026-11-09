@@ -827,6 +827,24 @@
         <button type="button" class="btn btn-secondary" id="weakBackBtn">設定に戻る</button>
       </div>
     </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="report-title" style="font-size:16px;">データのバックアップ</h2>
+      <p class="app-sub" style="margin:0 0 12px;">スマホ側の事情で苦手リストや学習記録が消えてしまうことがあります。ときどきバックアップを保存しておくと、消えてしまっても読み込みで元に戻せます。</p>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-secondary" id="backupExportBtn">バックアップを保存</button>
+        <button type="button" class="btn btn-secondary" id="backupImportBtn">バックアップを読み込む</button>
+      </div>
+      <input type="file" id="backupFileInput" accept="application/json,.json" hidden>
+      <div id="backupConfirmArea" hidden style="margin-top:12px; padding:12px; border-radius:10px; background:var(--surface-alt); border:1px solid var(--border);">
+        <p id="backupConfirmText" style="margin:0 0 10px; font-size:13.5px; color:var(--ink);"></p>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-primary" id="backupRestoreConfirmBtn" style="margin-top:0;">この内容で復元する</button>
+          <button type="button" class="btn btn-secondary" id="backupRestoreCancelBtn">キャンセル</button>
+        </div>
+      </div>
+      <p id="backupMsg" hidden style="margin:10px 0 0; font-size:13px;"></p>
+    </div>
   </section>
 </div>
 
@@ -1097,6 +1115,108 @@ function applyWeakTrainingSetResult(){
   });
   saveWeakStats(stats);
 }
+
+/* ---------- backup / restore (manual export+import of weak stats & history) ---------- */
+async function exportBackup(){
+  const data = {
+    type: 'kobunDrillBackup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    weakStats: loadWeakStats(),
+    history: loadHistory()
+  };
+  const filename = `古文単語ドリル_バックアップ_${dateStrOf(new Date())}.json`;
+  const json = JSON.stringify(data, null, 2);
+
+  // When running inside the Claude artifact viewer, a plain <a download>
+  // click is sandboxed and silently does nothing — use the viewer's
+  // downloads capability instead when it's available.
+  try{
+    if(window.claude && typeof window.claude.use === 'function'){
+      const downloads = await window.claude.use('downloads');
+      if(downloads){
+        await downloads.save({filename, data: json});
+        showBackupMessage('バックアップを保存しました。', false);
+        return;
+      }
+    }
+  }catch(e){
+    // fall through to the plain browser download below
+  }
+
+  try{
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    showBackupMessage('バックアップを保存しました。', false);
+  }catch(e){
+    showBackupMessage('バックアップの保存に失敗しました。', true);
+  }
+}
+let pendingRestoreData = null;
+function handleBackupFileSelected(file){
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    let data;
+    try{
+      data = JSON.parse(ev.target.result);
+    }catch(e){
+      showBackupMessage('このファイルを読み込めませんでした。バックアップファイル（.json）を選んでください。', true);
+      return;
+    }
+    if(!data || typeof data !== 'object' || (!data.weakStats && !data.history)){
+      showBackupMessage('このファイルを読み込めませんでした。バックアップファイル（.json）を選んでください。', true);
+      return;
+    }
+    pendingRestoreData = data;
+    renderRestoreConfirm(data);
+  };
+  reader.onerror = ()=>{ showBackupMessage('このファイルを読み込めませんでした。', true); };
+  reader.readAsText(file);
+}
+function renderRestoreConfirm(data){
+  const wordCount = data.weakStats ? Object.keys(data.weakStats).length : 0;
+  const histCount = Array.isArray(data.history) ? data.history.length : 0;
+  let when = '日時不明';
+  if(data.exportedAt){
+    const d = new Date(data.exportedAt);
+    if(!isNaN(d.getTime())){ when = formatDateLabel(dateStrOf(d)); }
+  }
+  $('backupConfirmText').textContent =
+    `${when} 時点のバックアップが見つかりました（苦手単語 ${wordCount}語、学習記録 ${histCount}件）。今のデータに上書きして復元しますか？`;
+  $('backupConfirmArea').hidden = false;
+  $('backupMsg').hidden = true;
+}
+function applyRestore(){
+  if(!pendingRestoreData) return;
+  if(pendingRestoreData.weakStats){ saveWeakStats(pendingRestoreData.weakStats); }
+  if(Array.isArray(pendingRestoreData.history)){
+    try{ localStorage.setItem('kobunDrillHistory', JSON.stringify(pendingRestoreData.history.slice(-200))); }catch(e){}
+  }
+  pendingRestoreData = null;
+  $('backupConfirmArea').hidden = true;
+  $('backupFileInput').value = '';
+  showBackupMessage('バックアップから復元しました。', false);
+  renderWeakScreen();
+}
+function cancelRestore(){
+  pendingRestoreData = null;
+  $('backupConfirmArea').hidden = true;
+  $('backupFileInput').value = '';
+}
+function showBackupMessage(msg, isError){
+  const el = $('backupMsg');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+  el.hidden = false;
+}
+
 function renderWeakScreen(){
   const list = getWeakList();
   const area = $('weakArea');
@@ -1696,6 +1816,14 @@ function wireEvents(){
   $('weakTrainBtn').addEventListener('click', ()=>{ showScreen('weak'); renderWeakScreen(); });
   $('weakBackBtn').addEventListener('click', ()=>{ showScreen('setup'); updateSelectionSummary(); });
   $('weakStartBtn').addEventListener('click', startWeakTraining);
+  $('backupExportBtn').addEventListener('click', exportBackup);
+  $('backupImportBtn').addEventListener('click', ()=> $('backupFileInput').click());
+  $('backupFileInput').addEventListener('change', (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(file) handleBackupFileSelected(file);
+  });
+  $('backupRestoreConfirmBtn').addEventListener('click', applyRestore);
+  $('backupRestoreCancelBtn').addEventListener('click', cancelRestore);
 }
 
 function getSnapshotData(){
