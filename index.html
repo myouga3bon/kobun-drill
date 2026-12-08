@@ -93,6 +93,7 @@
     box-shadow:var(--shadow);
   }
   .card + .card{ margin-top:14px; }
+  .gauge-card{ padding:14px 16px; }
 
   fieldset{ border:none; margin:0; padding:0; min-width:0; }
   .field-block + .field-block{ margin-top:22px; }
@@ -219,16 +220,16 @@
     margin:0 0 4px;
   }
   .gauge-card-sub{
-    font-size:12px;
+    font-size:11px;
     color:var(--ink-soft);
-    margin:0 0 8px;
+    margin:0 0 6px;
   }
   .gauge-legend{
     display:flex;
     gap:14px;
-    font-size:11px;
+    font-size:10.5px;
     color:var(--ink-soft);
-    margin-bottom:4px;
+    margin-bottom:5px;
   }
   .gauge-legend span{ display:inline-flex; align-items:center; gap:4px; }
   .gauge-legend-dot{
@@ -243,16 +244,17 @@
   .gauge-list{
     display:flex;
     flex-direction:column;
-    gap:3px;
+    gap:2px;
   }
   .gauge-row{
     display:flex;
     align-items:center;
     gap:6px;
+    line-height:1.1;
   }
   .gauge-range-label{
-    flex:0 0 46px;
-    font-size:9px;
+    flex:0 0 50px;
+    font-size:9.5px;
     font-weight:700;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
@@ -294,11 +296,11 @@
   .gauge-fill-3{ background:var(--gold); }
   .gauge-item-count{
     flex:0 0 auto;
-    font-size:8px;
+    font-size:8.5px;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
-    min-width:26px;
+    min-width:30px;
     text-align:right;
   }
 
@@ -669,9 +671,12 @@
 
   .report-link-row{
     display:flex;
-    justify-content:flex-end;
     gap:8px;
     margin-bottom:14px;
+  }
+  .report-link-row .btn-report{
+    flex:1 1 0;
+    text-align:center;
   }
   .btn-report{
     font:inherit;
@@ -815,6 +820,7 @@
           <label class="custom-range-label" for="customEnd">終了</label>
           <select id="customEnd" aria-label="終了番号"></select>
         </div>
+        <p class="summary-line" id="summaryText" hidden></p>
       </div>
 
       <div class="field-block">
@@ -852,6 +858,8 @@
     </div>
 
     <div class="card gauge-card">
+      <p class="gauge-card-title">20語ごとの仕上がり度</p>
+      <p class="gauge-card-sub">各単語が7秒モード／3秒モードで2回連続正解すると、その区間のゲージが進みます。</p>
       <div class="gauge-legend">
         <span><span class="gauge-legend-dot c7"></span>7秒クリア</span>
         <span><span class="gauge-legend-dot c3"></span>3秒クリア</span>
@@ -929,7 +937,6 @@
       <div id="weakArea"></div>
       <div class="field-block" id="weakSetSizeRow" hidden>
         <fieldset>
-          <legend>1セットの問題数</legend>
           <div class="pill-group" id="weakSetSizeGroup">
             <input type="radio" name="weakSetSize" id="weakSize30" value="30" checked>
             <label for="weakSize30">30問</label>
@@ -1634,6 +1641,7 @@ function updateSelectionSummary(){
   const {pool, range} = getSelectedPool();
   const reqCount = parseInt(document.querySelector('input[name="count"]:checked').value, 10);
   const effective = Math.min(reqCount, pool.length);
+  $('summaryText').innerHTML = `選択中: <strong>${range.label}</strong>`;
   const cap = $('capNote');
   if(effective < reqCount){
     cap.hidden = false;
