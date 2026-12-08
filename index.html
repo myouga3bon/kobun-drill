@@ -795,7 +795,6 @@
       </div>
       <div class="field-block">
         <fieldset>
-          <legend>出題範囲を選ぶ</legend>
           <div class="pill-group" id="chunkGroup">
             <input type="radio" name="chunk" id="chunk20" value="20" checked>
             <label for="chunk20">20語</label>
@@ -817,12 +816,10 @@
           <label class="custom-range-label" for="customEnd">終了</label>
           <select id="customEnd" aria-label="終了番号"></select>
         </div>
-        <p class="summary-line" id="summaryText"></p>
       </div>
 
       <div class="field-block">
         <fieldset>
-          <legend>出題数を選ぶ</legend>
           <div class="pill-group" id="countGroup">
             <input type="radio" name="count" id="count10" value="10">
             <label for="count10">10問</label>
@@ -839,7 +836,6 @@
 
       <div class="field-block">
         <fieldset>
-          <legend>解答モードを選ぶ</legend>
           <div class="pill-group" id="modeGroup">
             <input type="radio" name="mode" id="modeTimed7" value="timed7" checked>
             <label for="modeTimed7">7秒</label>
@@ -1642,7 +1638,6 @@ function updateSelectionSummary(){
   const {pool, range} = getSelectedPool();
   const reqCount = parseInt(document.querySelector('input[name="count"]:checked').value, 10);
   const effective = Math.min(reqCount, pool.length);
-  $('summaryText').innerHTML = `選択中: <strong>${range.label}</strong>`;
   const cap = $('capNote');
   if(effective < reqCount){
     cap.hidden = false;
