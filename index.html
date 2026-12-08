@@ -221,14 +221,14 @@
   .gauge-card-sub{
     font-size:12px;
     color:var(--ink-soft);
-    margin:0 0 12px;
+    margin:0 0 8px;
   }
   .gauge-legend{
     display:flex;
     gap:14px;
     font-size:11px;
     color:var(--ink-soft);
-    margin-bottom:10px;
+    margin-bottom:6px;
   }
   .gauge-legend span{ display:inline-flex; align-items:center; gap:4px; }
   .gauge-legend-dot{
@@ -243,7 +243,7 @@
   .gauge-list{
     display:flex;
     flex-direction:column;
-    gap:10px;
+    gap:5px;
   }
   .gauge-row{
     display:flex;
@@ -251,8 +251,8 @@
     gap:8px;
   }
   .gauge-range-label{
-    flex:0 0 60px;
-    font-size:11px;
+    flex:0 0 54px;
+    font-size:10px;
     font-weight:700;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
@@ -273,13 +273,13 @@
   }
   .gauge-item-label{
     flex:0 0 auto;
-    font-size:10.5px;
+    font-size:9.5px;
     font-weight:700;
     color:var(--ink-soft);
   }
   .gauge-track{
     flex:1 1 auto;
-    height:7px;
+    height:6px;
     border-radius:999px;
     background:var(--surface-alt);
     overflow:hidden;
@@ -294,11 +294,11 @@
   .gauge-fill-3{ background:var(--gold); }
   .gauge-item-count{
     flex:0 0 auto;
-    font-size:10px;
+    font-size:9px;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
-    min-width:34px;
+    min-width:30px;
     text-align:right;
   }
 
@@ -1057,26 +1057,23 @@ function playCorrectSound(){
   }catch(e){}
 }
 function playWrongSound(){
+  // soft, bouncy "ポヨン" — round sine tone, not a harsh buzzer
   const ctx = getAudioCtx();
   if(!ctx) return;
   try{
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now+0.38);
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.setValueAtTime(30, now);
-    lfoGain.gain.setValueAtTime(16, now);
-    lfo.connect(lfoGain).connect(osc.frequency);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now+0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now+0.42);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now+0.07);
+    osc.frequency.exponentialRampToValueAtTime(170, now+0.27);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.22, now+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now+0.32);
     osc.connect(gain).connect(ctx.destination);
-    osc.start(now); lfo.start(now);
-    osc.stop(now+0.44); lfo.stop(now+0.44);
+    osc.start(now);
+    osc.stop(now+0.34);
   }catch(e){}
 }
 function playPerfectFanfare(){
