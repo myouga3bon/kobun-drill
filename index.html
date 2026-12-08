@@ -228,7 +228,7 @@
     gap:14px;
     font-size:11px;
     color:var(--ink-soft);
-    margin-bottom:6px;
+    margin-bottom:4px;
   }
   .gauge-legend span{ display:inline-flex; align-items:center; gap:4px; }
   .gauge-legend-dot{
@@ -243,16 +243,16 @@
   .gauge-list{
     display:flex;
     flex-direction:column;
-    gap:5px;
+    gap:3px;
   }
   .gauge-row{
     display:flex;
     align-items:center;
-    gap:8px;
+    gap:6px;
   }
   .gauge-range-label{
-    flex:0 0 54px;
-    font-size:10px;
+    flex:0 0 46px;
+    font-size:9px;
     font-weight:700;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
@@ -273,13 +273,13 @@
   }
   .gauge-item-label{
     flex:0 0 auto;
-    font-size:9.5px;
+    font-size:9px;
     font-weight:700;
     color:var(--ink-soft);
   }
   .gauge-track{
     flex:1 1 auto;
-    height:6px;
+    height:5px;
     border-radius:999px;
     background:var(--surface-alt);
     overflow:hidden;
@@ -294,11 +294,11 @@
   .gauge-fill-3{ background:var(--gold); }
   .gauge-item-count{
     flex:0 0 auto;
-    font-size:9px;
+    font-size:8px;
     color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
-    min-width:30px;
+    min-width:26px;
     text-align:right;
   }
 
@@ -779,7 +779,6 @@
   <header class="app-header">
     <span class="eyebrow">桐原書店『重要古文単語315』準拠</span>
     <h1 class="app-title">古文単語ドリル</h1>
-    <p class="app-sub">範囲・出題数・解答モードを選んで、六択でテンポよく復習できます。</p>
   </header>
 
   <svg class="brush-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true">
@@ -847,15 +846,12 @@
             <label for="modeNormal">マイペース</label>
           </div>
         </fieldset>
-        <p class="mode-hint">7秒／5秒／3秒判断モードは、1問ごとに制限時間内に六択から選ぶ瞬発力トレーニングです。時間切れは不正解として扱われます。</p>
       </div>
 
       <button type="button" class="btn btn-primary" id="startBtn">この範囲でテストを始める</button>
     </div>
 
     <div class="card gauge-card">
-      <p class="gauge-card-title">20語ごとの仕上がり度</p>
-      <p class="gauge-card-sub">各単語が7秒モード／3秒モードで2回連続正解すると、その区間のゲージが進みます。</p>
       <div class="gauge-legend">
         <span><span class="gauge-legend-dot c7"></span>7秒クリア</span>
         <span><span class="gauge-legend-dot c3"></span>3秒クリア</span>
