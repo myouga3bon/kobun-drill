@@ -160,6 +160,23 @@
     border-color:#3FA9D6;
     color:#FFFFFF;
   }
+  .start-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:22px;
+  }
+  .start-row .btn-primary{
+    width:auto;
+    flex:1 1 auto;
+    margin-top:0;
+  }
+  .start-row #reverseGroup{
+    flex:0 0 auto;
+    overflow:visible;
+    margin:0;
+    padding:0;
+  }
 
   .custom-range-row{
     display:flex;
@@ -869,16 +886,13 @@
         </fieldset>
       </div>
 
-      <div class="field-block">
-        <fieldset>
-          <div class="pill-group" id="reverseGroup">
-            <input type="checkbox" id="reverseToggle">
-            <label for="reverseToggle">逆モード（意味→単語 8択）</label>
-          </div>
-        </fieldset>
+      <div class="start-row">
+        <button type="button" class="btn btn-primary" id="startBtn">テスト開始！</button>
+        <div class="pill-group" id="reverseGroup">
+          <input type="checkbox" id="reverseToggle">
+          <label for="reverseToggle">逆モード</label>
+        </div>
       </div>
-
-      <button type="button" class="btn btn-primary" id="startBtn">この範囲でテストを始める</button>
     </div>
 
     <div class="card gauge-card">
